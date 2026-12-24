@@ -19,7 +19,7 @@ failures=0
 cleanup() {
   local status=$?
   if [ -n "$container" ] && ! docker rm -f "$container" >/dev/null; then
-    echo "FAIL: container $container is still there"
+    echo "FAIL: could not remove container $container"
     status=1
   fi
   rm -rf "$work"
@@ -45,28 +45,29 @@ equals() { echo "expected '$1', got '$2'"; [ "$1" = "$2" ]; }
 matches_not() { ! grep -iE "$1" "$2"; }
 
 play() {
-  ansible-playbook -i "$container," -c community.docker.docker tests/test.yml "$@" >"$work/run" 2>&1
-}
-
-apply() {
+  local status=0
   echo "== $1"
   shift
-  play "$@" || { cat "$work/run"; echo "FAIL: the playbook run failed"; exit 1; }
+  ansible-playbook -i "$container," -c community.docker.docker tests/test.yml "$@" >"$work/run" 2>&1 \
+    || status=$?
   check 'no deprecation warning' matches_not deprecat "$work/run"
+  return "$status"
 }
+
+apply() { play "$@" || { cat "$work/run"; echo "FAIL: the playbook run failed"; exit 1; }; }
 
 unchanged() { grep -E 'changed=' "$work/run"; grep -q 'changed=0 ' "$work/run"; }
 setting() { equals "$2" "$(on postconf -xh "$1" 2>/dev/null)"; }
 state() { equals "$2" "$(on systemctl "$1" postfix || true)"; }
 version() { on dpkg-query -W -f "\${Version}" postfix; }
 pin() { echo "{\"postfix_apt_pkgs\": [{\"name\": \"postfix\", \"version\": \"$1\"}]}"; }
-unavailable() { ! play -e "$(pin "$1")" && grep -F "postfix=$1" "$work/run"; }
+refused() { [ "$1" -ne 0 ] && grep -F "postfix=$2" "$work/run"; }
 pid() { on cat /var/spool/postfix/pid/master.pid 2>/dev/null | tr -d ' ' || true; }
 restarted() {
   local now
   now=$(pid)
   echo "process $1 before, '$now' now"
-  [ -n "$now" ] && [ "$now" != "$1" ] && on postfix status
+  [ -n "$1" ] && [ -n "$now" ] && [ "$now" != "$1" ] && on postfix status
 }
 address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$container"; }
 answers() { on python3 -c 'import smtplib, sys; smtplib.SMTP(sys.argv[1], timeout=20)' "$1"; }
@@ -76,6 +77,10 @@ import socket, sys
 s = socket.socket()
 s.settimeout(20)
 sys.exit(s.connect_ex((sys.argv[1], 25)) != 111)' "$1"
+}
+no_complaints() {
+  on sh -c 'postfix check && postconf -n' >"$work/output" 2>&1 || { cat "$work/output"; return 1; }
+  matches_not 'will be removed|backwards-compatible' "$work/output"
 }
 banner() {
   on python3 -c '
@@ -94,8 +99,9 @@ print(s.ehlo())'
 }
 
 docker build -q -t "$tag" --build-arg "IMAGE=$image" tests >/dev/null
-container=$(docker run -d --hostname mail.example.com --privileged --cgroupns private \
-  --tmpfs /run --tmpfs /tmp "$tag")
+container=ansible-role-postfix-test-${work##*.}
+docker run -d --name "$container" --hostname mail.example.com --privileged --cgroupns private \
+  --tmpfs /run --tmpfs /tmp "$tag" >/dev/null
 for _ in {1..60}; do
   case $(on systemctl is-system-running 2>/dev/null || true) in running | degraded) break ;; esac
   sleep 1
@@ -111,9 +117,7 @@ check 'compatibility_level is 3.6' setting compatibility_level 3.6
 check 'outgoing mail uses TLS when offered' setting smtp_tls_security_level may
 check 'incoming mail is offered TLS' setting smtpd_tls_security_level may
 check 'no mail is relayed for subdomains' setting relay_domains ''
-check 'postfix check passes' on postfix check
-on sh -c 'postfix check; postconf -n' >"$work/warnings" 2>&1
-check 'Postfix has no complaints' matches_not 'will be removed|backwards-compatible' "$work/warnings"
+check 'Postfix has no complaints' no_complaints
 check 'port 25 answers on the network' answers "$(address)"
 installed=$(version)
 
@@ -142,8 +146,9 @@ check 'Postfix is inactive' state is-active inactive
 check 'Postfix does not run' fails on postfix status
 
 on env DEBIAN_FRONTEND=noninteractive apt-get purge -y postfix >/dev/null 2>&1
-echo '== Postfix pinned to a version that does not exist'
-check 'the run refuses that version' unavailable 0.0
+status=0
+play 'Postfix pinned to a version that does not exist' -e "$(pin 0.0)" || status=$?
+check 'the run refuses that version' refused "$status" 0.0
 apply "Postfix pinned to $installed" -e "$(pin "$installed")"
 check 'that version is installed' equals "$installed" "$(version)"
 check 'Postfix runs' on postfix status
