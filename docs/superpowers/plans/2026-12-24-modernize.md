@@ -123,8 +123,8 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
 
   After every run: its combined output does not match `deprecat` (case-insensitive), as in Task 1.
 - [ ] **Step 4:** run it for both images at the same time and see it fail on the banner (Debian),
-  STARTTLS (no `ssl-cert` on Debian), the settings, the removal warning (Debian), the old mode, the
-  loopback check and the old handler name. Everything else says `ok`.
+  STARTTLS (no `ssl-cert` on Debian), the settings, the removal warning (Debian), the old mode, and
+  the three restarts: loopback, mailname and the old handler name. Everything else says `ok`.
 - [ ] **Step 5:** fix the handler: `state` is `restarted` when `postfix_service_state` is `started`,
   else `postfix_service_state`.
 - [ ] **Step 6:** fix the defaults: `postfix_apt_pkgs` gains `- name: ssl-cert`; the list gets
@@ -133,10 +133,10 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
   ({{ ansible_facts['distribution'] }})`.
 - [ ] **Step 7:** run it again for both images. Every check says `ok`, exit 0. No container is left
   (`docker ps -a`).
-- [ ] **Step 8:** update `README.md`: requirements (ansible-core 2.21, which
-  ansible 14 contains; Ubuntu 24.04 or Debian 13); correct
-  allowed values (`present`, `latest`; `true`, `false`); `postfix_mailname`; a section with every
-  row of the spec's table of changes and what level 3.6 changes; how to run the tests.
+- [ ] **Step 8:** update `README.md`: requirements (ansible-core 2.21, which ansible 14
+  contains; Ubuntu 24.04 or Debian 13); correct allowed values (`present`, `latest`; `true`,
+  `false`); `postfix_mailname`; a section with every row of the spec's table of changes and what
+  level 3.6 changes; how to run the tests.
 - [ ] **Step 9:** both checks of Task 1 still pass. Commit the tests, the fixes and the README
   together: "Restart Postfix on changes and correct the defaults". Search with `git log -S` for the
   commit that brought in the handler and add it as the `Bug-introduced-by:` trailer.
