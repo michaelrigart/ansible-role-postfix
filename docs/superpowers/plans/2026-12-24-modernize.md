@@ -3,6 +3,8 @@
 > **For agentic workers:** the line's own session runs this plan task by task (the tasks are small
 > and coupled). Steps use checkbox (`- [ ]`) syntax for tracking.
 
+**Status:** completed in [the pull request of `feat/modernize`](https://github.com/michaelrigart/ansible-role-postfix/pulls?q=head:feat/modernize). Do not run it again.
+
 **Goal:** the role works on ansible 14.2 / core 2.21, is correct on Ubuntu 24.04 and Debian 13, and
 CI proves both on every PR.
 
@@ -65,14 +67,14 @@ Inputs the spec implies that its own list of checks does not exercise. Each has 
 **Produces:** the handler `Restart Postfix` with `listen: restart_postfix`; `tests/test.yml`, a play
 on `hosts: all` with `become: true`.
 
-- [ ] **Step 1:** write `tests/requirements.txt` with the four `==` pins and `.ansible-lint` with
+- [x] **Step 1:** write `tests/requirements.txt` with the four `==` pins and `.ansible-lint` with
   `profile: production`. Install the pins in a fresh Python 3.13 environment outside the repository.
-- [ ] **Step 2:** change `tests/test.yml` to a named play whose only role is
+- [x] **Step 2:** change `tests/test.yml` to a named play whose only role is
   `role: "{{ playbook_dir | dirname }}"`, so that the next step tests this checkout.
-- [ ] **Step 3:** run both checks and see them fail.
+- [x] **Step 3:** run both checks and see them fail.
   - `ansible-playbook -i tests/inventory tests/test.yml --syntax-check` exits 1: `include` removed.
   - `ansible-lint --strict` exits 2 with violations.
-- [ ] **Step 4:** bring the YAML up to date, behaviour unchanged:
+- [x] **Step 4:** bring the YAML up to date, behaviour unchanged:
   - `import_tasks` for both includes, each named and tagged as now; `ansible.builtin.` names;
     `loop`; `true`/`false`; `mode: "0644"`; task names with a capital.
   - `state: present` for the pinned package task and as the default of `postfix_pkg_state`.
@@ -80,9 +82,9 @@ on `hosts: all` with `become: true`.
   - The handler is renamed and gets `listen`; its `state` stays `postfix_service_state` until
     Task 2.
   - `meta/main.yml` as the spec's Metadata paragraph says.
-- [ ] **Step 5:** run both checks again. Both exit 0, and neither output matches `deprecat`
+- [x] **Step 5:** run both checks again. Both exit 0, and neither output matches `deprecat`
   (case-insensitive).
-- [ ] **Step 6:** commit: "Update the role to current Ansible syntax".
+- [x] **Step 6:** commit: "Update the role to current Ansible syntax".
 
 ### Task 2: The role is correct on both systems
 
@@ -94,13 +96,13 @@ on `hosts: all` with `become: true`.
 **Produces:** `tests/run.sh <image>`: exit 0 when every check passes, else 1. It runs all checks and
 prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything that is wrong.
 
-- [ ] **Step 1:** write `tests/Dockerfile`: `ARG IMAGE`, `FROM ${IMAGE}`; turn off recommended
+- [x] **Step 1:** write `tests/Dockerfile`: `ARG IMAGE`, `FROM ${IMAGE}`; turn off recommended
   packages through apt's configuration; install `systemd systemd-sysv python3 python3-apt sudo`;
   remove `/usr/sbin/policy-rc.d`, so that a package starts its service as on a real machine;
   `CMD ["/sbin/init"]`.
-- [ ] **Step 2:** give `tests/test.yml` one post-task that always reports a change and notifies
+- [x] **Step 2:** give `tests/test.yml` one post-task that always reports a change and notifies
   `restart_postfix`, run only when `notify_old_name` is true (default false).
-- [ ] **Step 3:** write `tests/run.sh`. It builds the image, starts one privileged container with a
+- [x] **Step 3:** write `tests/run.sh`. It builds the image, starts one privileged container with a
   name of its own and the hostname `mail.example.com`, waits for systemd, and applies
   `tests/test.yml` with `-i <container>, -c community.docker.docker`. A trap removes the container on
   every exit. A failed playbook run ends the script with exit 1. The checks, in this order:
@@ -122,22 +124,22 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
   | that run again | the recap says `changed=0` |
 
   After every run: its combined output does not match `deprecat` (case-insensitive), as in Task 1.
-- [ ] **Step 4:** run it for both images at the same time and see it fail on the banner (Debian),
+- [x] **Step 4:** run it for both images at the same time and see it fail on the banner (Debian),
   STARTTLS (no `ssl-cert` on Debian), the settings, the removal warning (Debian), the old mode, and
   the three restarts: loopback, mailname and the old handler name. Everything else says `ok`.
-- [ ] **Step 5:** fix the handler: `state` is `restarted` when `postfix_service_state` is `started`,
+- [x] **Step 5:** fix the handler: `state` is `restarted` when `postfix_service_state` is `started`,
   else `postfix_service_state`.
-- [ ] **Step 6:** fix the defaults: `postfix_apt_pkgs` gains `- name: ssl-cert`; the list gets
+- [x] **Step 6:** fix the defaults: `postfix_apt_pkgs` gains `- name: ssl-cert`; the list gets
   `compatibility_level = 3.6`, `smtpd_tls_security_level = may` in place of `smtpd_use_tls = yes`,
   `smtp_tls_security_level = may`, and the banner `$myhostname ESMTP $mail_name
   ({{ ansible_facts['distribution'] }})`.
-- [ ] **Step 7:** run it again for both images. Every check says `ok`, exit 0. No container is left
+- [x] **Step 7:** run it again for both images. Every check says `ok`, exit 0. No container is left
   (`docker ps -a`).
-- [ ] **Step 8:** update `README.md`: requirements (ansible-core 2.21, which ansible 14
+- [x] **Step 8:** update `README.md`: requirements (ansible-core 2.21, which ansible 14
   contains; Ubuntu 24.04 or Debian 13); correct allowed values (`present`, `latest`; `true`,
   `false`); `postfix_mailname`; a section with every row of the spec's table of changes and what
   level 3.6 changes; how to run the tests.
-- [ ] **Step 9:** both checks of Task 1 still pass. Commit the tests, the fixes and the README
+- [x] **Step 9:** both checks of Task 1 still pass. Commit the tests, the fixes and the README
   together: "Restart Postfix on changes and correct the defaults". Search with `git log -S` for the
   commit that brought in the handler and add it as the `Bug-introduced-by:` trailer.
 
@@ -147,7 +149,7 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
 
 **Files:** create `.github/workflows/ci.yml`.
 
-- [ ] **Step 1:** write the workflow: `on: pull_request`; `permissions: contents: read`; both jobs on
+- [x] **Step 1:** write the workflow: `on: pull_request`; `permissions: contents: read`; both jobs on
   `ubuntu-24.04` with a time limit, checkout without stored credentials, Python 3.13 and
   `pip install -r tests/requirements.txt`; the actions pinned to the commits above with the version
   as a trailing comment.
@@ -155,18 +157,18 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
     `$RUNNER_TEMP`; the step fails when either command fails or that file matches `deprecat`.
   - `converge`: `tests/run.sh ${{ matrix.image }}` for `ubuntu:24.04` and `debian:13`, with
     `fail-fast: false`.
-- [ ] **Step 2:** run the `lint` step's script locally with `RUNNER_TEMP` set: exit 0. Add a
+- [x] **Step 2:** run the `lint` step's script locally with `RUNNER_TEMP` set: exit 0. Add a
   `deprecated` line to its output file by hand and see the same script's last command exit 1.
-- [ ] **Step 3:** `ansible-lint --strict` still passes with the workflow in place. Commit: "Run the
+- [x] **Step 3:** `ansible-lint --strict` still passes with the workflow in place. Commit: "Run the
   checks on every pull request".
 
 ### Finish
 
-- [ ] Set the spec's status to `Implemented` and tick this plan's steps, citing the pull request by
+- [x] Set the spec's status to `Implemented` and tick this plan's steps, citing the pull request by
   its branch: `https://github.com/michaelrigart/ansible-role-postfix/pulls?q=head:feat/modernize`.
   This is the last commit, so everything below runs on the revision that merges.
-- [ ] The full suite on that commit: both checks of Task 1, and `tests/run.sh` for both images.
-- [ ] A whole-branch review and the pre-merge review. A fix is a new commit, and then the suite and
+- [x] The full suite on that commit: both checks of Task 1, and `tests/run.sh` for both images.
+- [x] A whole-branch review and the pre-merge review. A fix is a new commit, and then the suite and
   the pre-merge review run again on it.
-- [ ] Push `feat/modernize` by name, open the PR against `master`, and see its CI turn green. That
+- [x] Push `feat/modernize` by name, open the PR against `master`, and see its CI turn green. That
   covers done-when 3. A CI fix goes through the suite and the pre-merge review again too.
