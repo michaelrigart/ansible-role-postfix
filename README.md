@@ -57,6 +57,8 @@ affected by them. A server on the default list gets a new `main.cf` and one rest
   - SMTPUTF8 is on, for mail addresses with non-ASCII characters.
   - Relay rules are checked before recipient rules.
   - Certificate fingerprints use SHA-256 instead of MD5.
+  - A service in `master.cf` with `-` in the chroot column no longer runs in a chroot. Write `y`
+    there to keep it. The services that the packages set up do not change.
   - The log uses newer words, such as "allowlist".
 
 Tests
