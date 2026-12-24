@@ -99,9 +99,9 @@ print(s.ehlo())'
 }
 
 docker build -q -t "$tag" --build-arg "IMAGE=$image" tests >/dev/null
-container=ansible-role-postfix-test-${work##*.}
-docker run -d --name "$container" --hostname mail.example.com --privileged --cgroupns private \
-  --tmpfs /run --tmpfs /tmp "$tag" >/dev/null
+container=$(docker create --hostname mail.example.com --privileged --cgroupns private \
+  --tmpfs /run --tmpfs /tmp "$tag")
+docker start "$container" >/dev/null
 for _ in {1..60}; do
   case $(on systemctl is-system-running 2>/dev/null || true) in running | degraded) break ;; esac
   sleep 1
