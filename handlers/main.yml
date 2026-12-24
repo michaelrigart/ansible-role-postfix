@@ -1,6 +1,7 @@
 ---
 
-- name: restart_postfix
-  service:
+- name: Restart Postfix
+  ansible.builtin.service:
     name: postfix
     state: '{{ postfix_service_state }}'
+  listen: restart_postfix

@@ -2,9 +2,9 @@
 
 postfix_apt_pkgs:
   - name: postfix
-postfix_pkg_state: installed
+postfix_pkg_state: present
 postfix_service_state: started
-postfix_service_enabled: yes
+postfix_service_enabled: true
 postfix_main_config:
   - 'smtpd_banner = $myhostname ESMTP $mail_name (Ubuntu)'
   - 'biff = no'
@@ -16,11 +16,11 @@ postfix_main_config:
   - 'smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache'
   - 'smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache'
   - 'smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination'
-  - 'myhostname = {{ ansible_fqdn }}'
+  - 'myhostname = {{ ansible_facts["fqdn"] }}'
   - 'alias_maps = hash:/etc/aliases'
   - 'alias_database = hash:/etc/aliases'
   - 'myorigin = /etc/mailname'
-  - 'mydestination = {{ ansible_hostname }}, {{ ansible_fqdn }}, localhost.localdomain, localhost'
+  - 'mydestination = {{ ansible_facts["hostname"] }}, {{ ansible_facts["fqdn"] }}, localhost.localdomain, localhost'
   - 'relayhost = '
   - 'mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128'
   - 'mailbox_size_limit = 0'

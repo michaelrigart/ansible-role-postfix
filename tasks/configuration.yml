@@ -1,19 +1,19 @@
 ---
 
-- name: set main.cf
-  template:
+- name: Set main.cf
+  ansible.builtin.template:
     src: main.cf.j2
     dest: /etc/postfix/main.cf
     owner: root
     group: root
-    mode: 0644
-  notify: restart_postfix
+    mode: '0644'
+  notify: Restart Postfix
 
-- name: set /etc/mailname
-  template:
+- name: Set /etc/mailname
+  ansible.builtin.template:
     src: mailname.j2
     dest: /etc/mailname
     owner: root
     group: root
-    mode: 0644
-  notify: restart_postfix
+    mode: '0644'
+  notify: Restart Postfix
