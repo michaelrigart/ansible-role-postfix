@@ -47,8 +47,8 @@ files listed under Design: ten small YAML and Jinja files of 5 to 35 lines, and 
 - **Pre-authorised actions.** None.
 - **Decisions I expect to make without you.**
   1. A test container does not start systemd on GitHub's runner: I change the container's options.
-     If Debian still fails there, CI runs Ubuntu only, Debian is checked on this machine, and the PR
-     says so.
+     Both systems stay in CI. If one cannot run there at all, done-when 3 is not met, and the PR
+     and my report say so instead of dropping that system.
   2. Postfix warns about another setting in the default `main.cf`: I replace it with its documented
      equivalent of the same behaviour and add it to the README.
   3. A lint rule can only be met by breaking a public variable: I exempt that one line, with the
@@ -83,8 +83,9 @@ keep working. Module names are fully qualified, `loop` replaces `with_items`, mo
 strings, and facts are read from `ansible_facts`.
 
 **Handler.** It becomes `Restart Postfix`, with `listen: restart_postfix` so that a playbook that
-notifies the old name still works. It uses `state: restarted` and is skipped when
-`postfix_service_state` is `stopped`.
+notifies the old name still works. It restarts Postfix when `postfix_service_state` is `started`,
+and otherwise applies that state as it does today, so `stopped` still stops Postfix in a run that
+covers only the `configuration` tag.
 
 **Metadata.** `galaxy_tags` replaces `categories`, `min_ansible_version` is `"2.21"`, and the
 platforms are the tested ones: Ubuntu `noble` and Debian `trixie`.
@@ -108,8 +109,12 @@ Every public variable keeps its name and shape. The README lists these changes:
 
 The last four are in the default `postfix_main_config`. A server that sets its own list is not
 affected by them. A server on the defaults gets a new `main.cf` and one restart at its next run.
-Level 3.6 is the one Postfix itself names in its warning on both systems. The README also documents
-`postfix_mailname`, which the role already reads.
+
+Level 3.6 is the one Postfix itself names in its warning on both systems. Compared with the old
+mode, it also turns on SMTPUTF8 (mail addresses with non-ASCII characters), checks relay rules
+before recipient rules, uses SHA-256 instead of MD5 for certificate fingerprints, and uses newer
+words in its log. The README lists these too, and documents `postfix_mailname`, which the role
+already reads.
 
 ### Tests
 
@@ -120,12 +125,13 @@ It needs a local Docker and the packages in `tests/requirements.txt`. It fails u
 
 1. **First run:** Postfix is active, its banner names the right system, and an SMTP client completes
    STARTTLS.
-2. **No warnings:** `postfix check` and `postconf -n` report neither a removed setting nor the old
-   mode, `relay_domains` is empty and `smtp_tls_security_level` is `may`.
+2. **Settings in effect:** `compatibility_level` is `3.6`, `smtp_tls_security_level` is `may` and
+   `relay_domains` is empty. `postfix check` and `postconf -n` report neither a removed setting nor
+   the old mode.
 3. **Second run:** `changed=0`.
 4. **Changed setting:** with `inet_interfaces = loopback-only`, port 25 listens on loopback only.
-5. **Stopped service:** with `postfix_service_state: stopped` and a changed setting, Postfix is not
-   running afterwards.
+5. **Stopped service:** from a running Postfix, a run of only the `configuration` tag with a changed
+   setting and `postfix_service_state: stopped` leaves Postfix stopped.
 6. **Output:** no run prints a deprecation warning.
 
 Check 4 fails on today's handler; it is written and seen failing before the fix.
@@ -157,5 +163,7 @@ commit of their release. `.ansible-lint` sets the `production` profile, so a loc
   applied at the next change. That is the intent; the README says so.
 - **Mail to a subdomain of the server's own name** is refused on default settings once the old mode
   ends. Anyone who relies on it sets `relay_domains`.
+- **SMTPUTF8 turned on** could affect clients that send non-ASCII addresses without asking for it.
+  Measured at level 3.6 on both systems: such a recipient is accepted.
 - **systemd in a container** can behave differently on GitHub's runner than here (expected
   decision 1).
