@@ -1,7 +1,7 @@
 # Modernize the Postfix role
 
 **Status:** In progress
-**Sign-off:** pending
+**Sign-off:** Michaël Rigart, 2026-12-24: "I follow your recommendations"
 **Branch:** `feat/modernize`, from `origin/master`
 **Size:** about 170 lines of non-test code (added plus deleted), one increment. It rests on the
 files listed under Design: ten small YAML and Jinja files of 5 to 35 lines, and one workflow.
