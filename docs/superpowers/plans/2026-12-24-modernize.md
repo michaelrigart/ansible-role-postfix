@@ -107,19 +107,21 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
 
   | Run | Checks after it |
   |---|---|
-  | defaults | `systemctl is-active` and `is-enabled` say `active` and `enabled` |
+  | defaults | `systemctl is-active` and `is-enabled` say `active` and `enabled`; `postfix status` succeeds |
   | | the banner on port 25 ends in `(Ubuntu)` or `(Debian)`, matching the image |
   | | Python's `smtplib` completes `starttls()` |
   | | `postconf -h` gives `3.6` for `compatibility_level`, `may` for `smtp_tls_security_level` and for `smtpd_tls_security_level`, nothing for `relay_domains` |
   | | the output of `postfix check` and `postconf -n` holds neither `will be removed` nor `backwards-compatible` |
   | | the container's own address answers on port 25 |
   | defaults again | the recap says `changed=0` |
-  | `postfix_apt_pkgs` pinned to the installed Postfix version | the recap says `changed=0` |
-  | `inet_interfaces = loopback-only`, `postfix_mailname=other.example.com` | port 25 answers on 127.0.0.1 and refuses on the container's own address; `/etc/mailname` is `other.example.com` |
-  | the same, with `notify_old_name=true` | the process id in `/var/spool/postfix/pid/master.pid` changed |
-  | `--tags configuration`, `inet_interfaces = all`, `postfix_service_state=stopped` | port 25 refuses on 127.0.0.1 |
+  | `inet_interfaces = loopback-only`, nothing else changed | port 25 answers on 127.0.0.1 and refuses on the container's own address |
+  | the same, plus `postfix_mailname=other.example.com` | `/etc/mailname` is `other.example.com`; the process id in `/var/spool/postfix/pid/master.pid` changed |
+  | the same, plus `notify_old_name=true` | that process id changed again |
+  | `--tags configuration`, `inet_interfaces = all` and the same mailname, `postfix_service_state=stopped` | `systemctl is-active` says `inactive`; `postfix status` fails |
+  | after `apt-get purge postfix`: `postfix_apt_pkgs` with Postfix pinned to the version the first run installed | `dpkg-query` gives exactly that version; `postfix status` succeeds |
+  | that run again | the recap says `changed=0` |
 
-  After every run: its output holds no `DEPRECATION WARNING`.
+  After every run: its combined output does not match `deprecat` (case-insensitive), as in Task 1.
 - [ ] **Step 4:** run it for both images at the same time and see it fail on the banner (Debian),
   STARTTLS (no `ssl-cert` on Debian), the settings, the removal warning (Debian), the old mode, the
   loopback check and the old handler name. Everything else says `ok`.
@@ -131,7 +133,8 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
   ({{ ansible_facts['distribution'] }})`.
 - [ ] **Step 7:** run it again for both images. Every check says `ok`, exit 0. No container is left
   (`docker ps -a`).
-- [ ] **Step 8:** update `README.md`: requirements (Ansible 2.21, Ubuntu 24.04, Debian 13); correct
+- [ ] **Step 8:** update `README.md`: requirements (ansible-core 2.21, which
+  ansible 14 contains; Ubuntu 24.04 or Debian 13); correct
   allowed values (`present`, `latest`; `true`, `false`); `postfix_mailname`; a section with every
   row of the spec's table of changes and what level 3.6 changes; how to run the tests.
 - [ ] **Step 9:** both checks of Task 1 still pass. Commit the tests, the fixes and the README
@@ -159,8 +162,11 @@ prints `ok: <check>` or `FAIL: <check>` for each, so one run shows everything th
 
 ### Finish
 
-- [ ] The full suite on the last commit: both checks of Task 1, and `tests/run.sh` for both images.
-- [ ] A whole-branch review and the pre-merge review; fix what they find.
+- [ ] Set the spec's status to `Implemented` and tick this plan's steps, citing the pull request by
+  its branch: `https://github.com/michaelrigart/ansible-role-postfix/pulls?q=head:feat/modernize`.
+  This is the last commit, so everything below runs on the revision that merges.
+- [ ] The full suite on that commit: both checks of Task 1, and `tests/run.sh` for both images.
+- [ ] A whole-branch review and the pre-merge review. A fix is a new commit, and then the suite and
+  the pre-merge review run again on it.
 - [ ] Push `feat/modernize` by name, open the PR against `master`, and see its CI turn green. That
-  covers done-when 3.
-- [ ] The final commit before the merge sets the spec's status to `Implemented` with the PR.
+  covers done-when 3. A CI fix goes through the suite and the pre-merge review again too.
