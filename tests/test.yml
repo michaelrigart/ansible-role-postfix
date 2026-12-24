@@ -1,3 +1,12 @@
-- hosts: all
+---
+- name: Test the Postfix role
+  hosts: all
+  become: true
   roles:
-    - { role: ../../ansible-role-postfix, become: true }
+    - role: '{{ playbook_dir | dirname }}'
+  post_tasks:
+    - name: Notify the handler by its old name
+      ansible.builtin.command: 'true'
+      changed_when: true
+      when: notify_old_name | default(false)
+      notify: restart_postfix

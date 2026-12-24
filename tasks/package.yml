@@ -1,21 +1,21 @@
 ---
 
 - name: Install specific postfix packages
-  apt:
-    pkg: '{{ item.name }}={{ item.version }}'
-    state: installed
-    update_cache: yes
+  ansible.builtin.apt:
+    name: '{{ item.name }}={{ item.version }}'
+    state: present
+    update_cache: true
     cache_valid_time: 3600
-  with_items: '{{ postfix_apt_pkgs }}'
+  loop: '{{ postfix_apt_pkgs }}'
   when: item.version is defined
-  notify: restart_postfix
+  notify: Restart Postfix
 
 - name: Install current/latest postfix packages
-  apt:
-    pkg: '{{ item.name }}'
+  ansible.builtin.apt:
+    name: '{{ item.name }}'
     state: '{{ postfix_pkg_state }}'
-    update_cache: yes
+    update_cache: true
     cache_valid_time: 3600
-  with_items: '{{ postfix_apt_pkgs }}'
+  loop: '{{ postfix_apt_pkgs }}'
   when: item.version is not defined
-  notify: restart_postfix
+  notify: Restart Postfix

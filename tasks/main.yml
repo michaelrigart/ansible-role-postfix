@@ -1,13 +1,15 @@
 ---
 
-- include: package.yml
+- name: Install packages
+  ansible.builtin.import_tasks: package.yml
   tags: package
 
-- include: configuration.yml
+- name: Configure Postfix
+  ansible.builtin.import_tasks: configuration.yml
   tags: configuration
 
-- name: start/stop postfix service
-  service:
+- name: Start/stop postfix service
+  ansible.builtin.service:
     name: postfix
     state: '{{ postfix_service_state }}'
     enabled: '{{ postfix_service_enabled }}'

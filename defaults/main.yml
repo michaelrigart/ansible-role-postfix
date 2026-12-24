@@ -2,25 +2,28 @@
 
 postfix_apt_pkgs:
   - name: postfix
-postfix_pkg_state: installed
+  - name: ssl-cert
+postfix_pkg_state: present
 postfix_service_state: started
-postfix_service_enabled: yes
+postfix_service_enabled: true
 postfix_main_config:
-  - 'smtpd_banner = $myhostname ESMTP $mail_name (Ubuntu)'
+  - 'compatibility_level = 3.6'
+  - 'smtpd_banner = $myhostname ESMTP $mail_name ({{ ansible_facts["distribution"] }})'
   - 'biff = no'
   - 'append_dot_mydomain = no'
   - 'readme_directory = no'
   - 'smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem'
   - 'smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key'
-  - 'smtpd_use_tls = yes'
+  - 'smtpd_tls_security_level = may'
+  - 'smtp_tls_security_level = may'
   - 'smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache'
   - 'smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache'
   - 'smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination'
-  - 'myhostname = {{ ansible_fqdn }}'
+  - 'myhostname = {{ ansible_facts["fqdn"] }}'
   - 'alias_maps = hash:/etc/aliases'
   - 'alias_database = hash:/etc/aliases'
   - 'myorigin = /etc/mailname'
-  - 'mydestination = {{ ansible_hostname }}, {{ ansible_fqdn }}, localhost.localdomain, localhost'
+  - 'mydestination = {{ ansible_facts["hostname"] }}, {{ ansible_facts["fqdn"] }}, localhost.localdomain, localhost'
   - 'relayhost = '
   - 'mynetworks = 127.0.0.0/8 [::ffff:127.0.0.0]/104 [::1]/128'
   - 'mailbox_size_limit = 0'
