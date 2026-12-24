@@ -2,17 +2,20 @@
 
 postfix_apt_pkgs:
   - name: postfix
+  - name: ssl-cert
 postfix_pkg_state: present
 postfix_service_state: started
 postfix_service_enabled: true
 postfix_main_config:
-  - 'smtpd_banner = $myhostname ESMTP $mail_name (Ubuntu)'
+  - 'compatibility_level = 3.6'
+  - 'smtpd_banner = $myhostname ESMTP $mail_name ({{ ansible_facts["distribution"] }})'
   - 'biff = no'
   - 'append_dot_mydomain = no'
   - 'readme_directory = no'
   - 'smtpd_tls_cert_file = /etc/ssl/certs/ssl-cert-snakeoil.pem'
   - 'smtpd_tls_key_file = /etc/ssl/private/ssl-cert-snakeoil.key'
-  - 'smtpd_use_tls = yes'
+  - 'smtpd_tls_security_level = may'
+  - 'smtp_tls_security_level = may'
   - 'smtpd_tls_session_cache_database = btree:${data_directory}/smtpd_scache'
   - 'smtp_tls_session_cache_database = btree:${data_directory}/smtp_scache'
   - 'smtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination'

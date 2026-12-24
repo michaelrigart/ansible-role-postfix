@@ -4,3 +4,9 @@
   become: true
   roles:
     - role: '{{ playbook_dir | dirname }}'
+  post_tasks:
+    - name: Notify the handler by its old name
+      ansible.builtin.command: 'true'
+      changed_when: true
+      when: notify_old_name | default(false)
+      notify: restart_postfix
