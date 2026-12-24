@@ -80,7 +80,8 @@ Measured on 2026-12-24 with ansible-core 2.21.3, in systemd containers of both s
 
 **Tasks.** `import_tasks` replaces `include`, so the tags `package`, `configuration` and `service`
 keep working. Module names are fully qualified, `loop` replaces `with_items`, modes are quoted
-strings, and facts are read from `ansible_facts`.
+strings, and facts are read from `ansible_facts`. The task for packages with a `version` has its own
+hardcoded `state: installed`, which becomes `present` too.
 
 **Handler.** It becomes `Restart Postfix`, with `listen: restart_postfix` so that a playbook that
 notifies the old name still works. It restarts Postfix when `postfix_service_state` is `started`,
@@ -128,7 +129,8 @@ It needs a local Docker and the packages in `tests/requirements.txt`. It fails u
 2. **Settings in effect:** `compatibility_level` is `3.6`, `smtp_tls_security_level` is `may` and
    `relay_domains` is empty. `postfix check` and `postconf -n` report neither a removed setting nor
    the old mode.
-3. **Second run:** `changed=0`.
+3. **Second run:** `changed=0`, and again `changed=0` with `postfix_apt_pkgs` pinned to the
+   installed Postfix `version`.
 4. **Changed setting:** with `inet_interfaces = loopback-only`, port 25 listens on loopback only.
 5. **Stopped service:** from a running Postfix, a run of only the `configuration` tag with a changed
    setting and `postfix_service_state: stopped` leaves Postfix stopped.
