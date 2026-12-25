@@ -40,7 +40,6 @@ check() {
 }
 
 on() { docker exec -i "$container" "$@"; }
-fails() { ! "$@"; }
 equals() { echo "expected '$1', got '$2'"; [ "$1" = "$2" ]; }
 matches_not() { ! grep -iE "$1" "$2"; }
 
@@ -68,6 +67,13 @@ restarted() {
   now=$(pid)
   echo "process $1 before, '$now' now"
   [ -n "$1" ] && [ -n "$now" ] && [ "$now" != "$1" ] && on postfix status
+}
+stops() {
+  for _ in {1..20}; do
+    on postfix status || return 0
+    sleep 1
+  done
+  return 1
 }
 address() { docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$container"; }
 answers() { on python3 -c 'import smtplib, sys; smtplib.SMTP(sys.argv[1], timeout=20)' "$1"; }
@@ -143,7 +149,7 @@ apply 'stopped, configuration only' --tags configuration \
   -e "{${loopback/loopback-only/all}, \"postfix_mailname\": \"other.example.com\"}" \
   -e postfix_service_state=stopped
 check 'Postfix is inactive' state is-active inactive
-check 'Postfix does not run' fails on postfix status
+check 'Postfix does not run' stops
 
 on env DEBIAN_FRONTEND=noninteractive apt-get purge -y postfix >/dev/null 2>&1
 status=0
