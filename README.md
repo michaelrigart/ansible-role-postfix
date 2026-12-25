@@ -29,7 +29,7 @@ Example Playbook
 ```yaml
 - hosts: servers
   roles:
-     - { role: MichaelRigart.postfix, become: true }
+     - { role: michaelrigart.postfix, become: true }
 ```
 
 Upgrading
@@ -69,8 +69,7 @@ packages in `tests/requirements.txt`:
 
 ```sh
 pip install -r tests/requirements.txt
-ansible-playbook -i tests/inventory tests/test.yml --syntax-check
-ansible-lint --strict
+tests/lint.sh
 tests/run.sh ubuntu:24.04
 tests/run.sh debian:13
 ```
