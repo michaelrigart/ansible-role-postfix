@@ -10,7 +10,8 @@
 
 [spec]: https://github.com/michaelrigart/ansible-role-aliases/blob/609a894b6ab9e0be755699931f11b58093425dab/docs/superpowers/specs/2026-12-25-standard-ci-design.md
 
-**Status:** In progress
+**Status:** Implemented in [the pull request of `feat/standard-ci`](https://github.com/michaelrigart/ansible-role-postfix/pulls?q=head:feat/standard-ci);
+Task 3 runs on that pull request
 
 ## What is special here
 
@@ -45,14 +46,14 @@
 **Files:** replace `.github/workflows/ci.yml` and `.ansible-lint`; create `tests/lint.sh`; modify
 `tests/requirements.txt`
 
-- [ ] **Step 1:** Copy the three files from `origin/feat/standard-ci` of aliases, or from its `main` once
+- [x] **Step 1:** Copy the three files from `origin/feat/standard-ci` of aliases, or from its `main` once
   that has merged. For each, `git ls-files -s` shows the mode and id that `git ls-tree` shows there.
-- [ ] **Step 2:** Set `ansible==14.7.0` in `tests/requirements.txt`. The other three pins stay.
-- [ ] **Step 3:** `tests/lint.sh` exits 0 with `Profile 'production' was required, and it passed`. Then,
+- [x] **Step 2:** Set `ansible==14.7.0` in `tests/requirements.txt`. The other three pins stay.
+- [x] **Step 3:** `tests/lint.sh` exits 0 with `Profile 'production' was required, and it passed`. Then,
   with a stand-in `ansible-lint` first on the `PATH` that exits 0, so that only the syntax check can fail:
   exit 0 as it is, and non-zero with a second playbook `tests/broken.yml` that has an unknown play key.
   Remove both.
-- [ ] **Step 4:** Commit: `Run the standard CI and publish from a version tag`
+- [x] **Step 4:** Commit: `Run the standard CI and publish from a version tag`
 
 ## Task 2: README
 
@@ -60,11 +61,11 @@
 
 **Files:** modify `README.md`
 
-- [ ] **Step 1:** Use `michaelrigart.postfix` in the example, and `tests/lint.sh` in place of the two
+- [x] **Step 1:** Use `michaelrigart.postfix` in the example, and `tests/lint.sh` in place of the two
   separate lint commands under Tests.
-- [ ] **Step 2:** `MichaelRigart.` appears nowhere in `README.md`, `meta` or `tests`. Galaxy's importer
+- [x] **Step 2:** `MichaelRigart.` appears nowhere in `README.md`, `meta` or `tests`. Galaxy's importer
   0.4.45, in scratch, loads the role: name `postfix`, namespace `michaelrigart`, no error.
-- [ ] **Step 3:** Commit: `Use the lower-case Galaxy name in the README`
+- [x] **Step 3:** Commit: `Use the lower-case Galaxy name in the README`
 
 ## Task 3: On GitHub
 
