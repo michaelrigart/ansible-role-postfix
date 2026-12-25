@@ -16,8 +16,11 @@ Task 3 runs on that pull request
 ## What is special here
 
 - `tests/run.sh <image>` already runs on the host, builds a systemd container from `tests/Dockerfile` and
-  does every check through `docker exec`. That is the contract already, so it does not change, and there is
-  no `tests/cases.sh`. All its cases stay.
+  does every check through `docker exec`. That is the contract already, so there is no `tests/cases.sh`. All
+  its cases stay.
+- One check in it was unreliable on Ubuntu 24.04 and failed once on the pull request. There
+  `postfix.service` is a wrapper, and stopping it returns before the instance `postfix@-` has stopped. The
+  check now waits up to 20 seconds, and still fails when Postfix keeps running.
 - The playbook reaches the container through `community.docker`, so `tests/requirements.txt` keeps
   `ansible`, now 14.7.0.
 - `tests/test.yml` is the only YAML file in `tests/` and is a playbook: nothing moves.
