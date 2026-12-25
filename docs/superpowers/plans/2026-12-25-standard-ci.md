@@ -5,9 +5,10 @@
 
 **Goal:** the Postfix role runs the standard CI and is ready to publish on Ansible Galaxy from a tag.
 
-**Spec:** [`2026-12-25-standard-ci-design.md`](https://github.com/michaelrigart/ansible-role-aliases/blob/feat/standard-ci/docs/superpowers/specs/2026-12-25-standard-ci-design.md)
-in `michaelrigart/ansible-role-aliases`, signed in `609a894b6ab9e0be755699931f11b58093425dab`; this is
-the Postfix role of step 4
+**Spec:** [`2026-12-25-standard-ci-design.md`][spec] in `michaelrigart/ansible-role-aliases`, as signed in
+`609a894b6ab9e0be755699931f11b58093425dab`; this is the Postfix role of step 4
+
+[spec]: https://github.com/michaelrigart/ansible-role-aliases/blob/609a894b6ab9e0be755699931f11b58093425dab/docs/superpowers/specs/2026-12-25-standard-ci-design.md
 
 **Status:** In progress
 
@@ -43,11 +44,14 @@ the Postfix role of step 4
 **Files:** replace `.github/workflows/ci.yml` and `.ansible-lint`; create `tests/lint.sh`; modify
 `tests/requirements.txt`
 
-- [ ] **Step 1:** Copy the three files from `origin/feat/standard-ci` of aliases. For each,
+- [ ] **Step 1:** Copy the three files from `origin/feat/standard-ci` of aliases, or from its `main` once
+  that has merged. For each,
   `git ls-files -s` shows the mode and id that `git ls-tree` shows there.
 - [ ] **Step 2:** Set `ansible==14.7.0` in `tests/requirements.txt`. The other three pins stay.
-- [ ] **Step 3:** `tests/lint.sh` exits 0 with `Profile 'production' was required, and it passed`. With a
-  second playbook `tests/broken.yml` that has an unknown play key: non-zero. Remove it.
+- [ ] **Step 3:** `tests/lint.sh` exits 0 with `Profile 'production' was required, and it passed`. Then,
+  with a stand-in `ansible-lint` first on the `PATH` that exits 0, so that only the syntax check can fail:
+  exit 0 as it is, and non-zero with a second playbook `tests/broken.yml` that has an unknown play key.
+  Remove both.
 - [ ] **Step 4:** Commit: `Run the standard CI and publish from a version tag`
 
 ## Task 2: The role's tests
