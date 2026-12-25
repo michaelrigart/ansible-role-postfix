@@ -69,8 +69,11 @@ restarted() {
   [ -n "$1" ] && [ -n "$now" ] && [ "$now" != "$1" ] && on postfix status
 }
 stops() {
+  local status
   for _ in {1..20}; do
-    on postfix status || return 0
+    status=$(on postfix status 2>&1 || true)
+    echo "$status"
+    case $status in *'is not running'*) return 0 ;; esac
     sleep 1
   done
   return 1
