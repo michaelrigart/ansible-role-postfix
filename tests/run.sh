@@ -73,7 +73,7 @@ stops() {
   for _ in {1..20}; do
     status=$(on postfix status 2>&1 || true)
     echo "$status"
-    case $status in *'is not running'*) return 0 ;; esac
+    case $status in *'the Postfix mail system is not running'*) return 0 ;; esac
     sleep 1
   done
   return 1
